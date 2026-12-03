@@ -85,6 +85,8 @@ export function TelaLancamentos() {
           <ul class="lista">
             {lista.map(({ l, r }) => {
               const pessoasRateio = (contas.rateios.get(l.id) ?? []).map((rt) => nomes.pessoa(rt.pessoa_id)).join(', ');
+              // Em destaque: a parcela do mês filtrado; com "Todos os meses", a próxima em aberto.
+              const destaque = f.mes ? (contas.parcelas.get(l.id) ?? []).find((p) => p.mes_vencimento === f.mes) : r.proxima;
               return (
                 <li key={l.id}>
                   <button class="linha-reg" onClick={() => abrirPainel({ tipo: 'conta', id: l.id })}>
@@ -96,13 +98,23 @@ export function TelaLancamentos() {
                         {nomes.categoria(l.categoria_id)} · {nomes.meio(l.meio_pagamento_id)} · {pessoasRateio}
                       </small>
                       <small>
-                        {r.pagas}/{r.qtdParcelas} pagas
-                        {r.proxima && ` · próxima: Nº${r.proxima.numero} em ${formatarMesCurto(r.proxima.mes_vencimento)} (${formatarMoeda(r.proxima.valor)})`}
+                        {r.pagas}/{r.qtdParcelas} pagas · pago {formatarMoeda(r.valorPago)} de {formatarMoeda(r.valorTotal)}
                       </small>
                     </span>
                     <span class="linha-reg-valor">
-                      <strong>{formatarMoeda(r.saldoDevedor)}</strong>
-                      <small>de {formatarMoeda(r.valorTotal)}</small>
+                      {destaque ? (
+                        <>
+                          <strong>{formatarMoeda(destaque.valor)}</strong>
+                          <small>
+                            {f.mes ? '' : `${formatarMesCurto(destaque.mes_vencimento)} · `}parcela {destaque.numero} de {r.qtdParcelas}
+                          </small>
+                        </>
+                      ) : (
+                        <>
+                          <strong>Quitada</strong>
+                          <small>{r.qtdParcelas} de {r.qtdParcelas} pagas</small>
+                        </>
+                      )}
                     </span>
                   </button>
                 </li>
