@@ -401,3 +401,16 @@ path.serie-aberto { fill: var(--serie-aberto); }
   .painel-dividas .total.destaque { grid-column: 1 / -1; }
   .painel-dividas .total:not(.destaque) > strong { font-size: 17px; }
 }
+
+/* ============ Largura da leitura no PC ============
+ * Listas e cartões com largura máxima (o valor fica perto da descrição) e, em telas largas,
+ * a coluna do painel lateral fica sempre reservada: ele abre no espaço livre, sem empurrar a lista. */
+@media (min-width: 900px) {
+  .cabecalho, .conteudo > * { max-width: 820px; }
+  .barra-pagar { right: auto; width: min(780px, calc(100% - 140px)); }
+}
+@media (min-width: 1300px) {
+  .estrutura { grid-template-columns: var(--menu-largura) minmax(0, 1fr) var(--painel-largura); }
+  .principal { grid-column: 2; }
+  .painel { grid-column: 3; grid-row: 1; }
+}
